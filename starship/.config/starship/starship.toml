@@ -4,11 +4,11 @@ $line_break
 $cmd_duration\
 """
 format = """
-$hostname\
 $directory\
 $git_branch\
 $git_status\
 $line_break\
+$hostname\
 $python\
 $character"""
 
