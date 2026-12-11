@@ -1,17 +1,17 @@
 /*
  * SwayNC — Ayu Dark
- * Matching Waybar palette & look
+ * Palette copied from ~/.config/waybar/theme.css so both match exactly.
  */
 
 /* ─────────────────────────────────────────────
-   Palette
+   Palette (mirrors Waybar)
    ───────────────────────────────────────────── */
 
 @define-color bg #0B0E14;
 @define-color main-bg #11151C;
 @define-color hover #1B1F28;
-@define-color border #1F232C;
-@define-color selection #253340;
+@define-color border #253340;
+@define-color selection #223344;
 
 @define-color main-fg #BFBDB6;
 @define-color fg #BFBDB6;
@@ -32,8 +32,9 @@
 
 * {
     font-family: "Inter Variable", "Hack Nerd Font Mono";
-    font-size: 13px;
+    font-size: 14px;
 }
+
 
 
 /* ─────────────────────────────────────────────
@@ -47,9 +48,14 @@
 .notification {
     background: @main-bg;
     border: 1px solid @border;
-    border-radius: 12px;
-    margin: 6px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    border-top: none;
+    /* Flush to the top edge, only the bottom corners are rounded */
+    border-radius: 0 0 16px 16px;
+    /* Spacing between banners is provided by the background padding below,
+       so the shadow of each banner can fade out fully inside its row */
+    margin: 0;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.55),
+                0 1px 4px rgba(0, 0, 0, 0.4);
     transition: background 0.2s ease, border-color 0.2s ease;
 }
 
@@ -58,24 +64,42 @@
     border-color: @selection;
 }
 
+/* The built-in theme uses `padding: 6px 12px` here. Horizontal room is
+   needed so the blurred shadow isn't clipped into a hard edge by the
+   notification window, but the top must stay 0 so banners touch y=0.
+   The 20px bottom separates stacked banners and stops the scroll viewport
+   from slicing the last banner's shadow into a straight line. */
+.notification-row .notification-background {
+    padding: 0 30px 20px 30px;
+}
+
+/* Control center rows keep their normal width. */
+.control-center .notification-row .notification-background {
+    padding: 0;
+}
+
 .notification-content {
-    padding: 14px;
+    /* Taller banner, macOS-ish breathing room. Slightly less at the bottom
+       so the action pill doesn't sit miles below the message. */
+    padding: 18px 18px 12px 18px;
     background: transparent;
 }
 
 .summary {
     color: @main-fg;
+    font-size: 17px;
     font-weight: bold;
 }
 
 .body {
     color: @fg;
-    line-height: 1.4;
+    font-size: 16px;
+    margin-top: 2px;
 }
 
 .time {
     color: @grey;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 
@@ -83,13 +107,49 @@
    Notification Icons
    ───────────────────────────────────────────── */
 
+/* Icon size itself comes from `notification-icon-size` in config.json
+   (swaync sets it in code, so CSS can't control file-based icons). */
 .image {
-    background: @bg;
+    background: transparent;
     border-radius: 10px;
+    /* Gap between the icon and the text */
+    margin: 2px 16px 2px 2px;
 }
 
 .app-icon {
-    margin: 6px;
+    margin: 0 0 2px 2px;
+}
+
+
+/* ─────────────────────────────────────────────
+   Action Buttons (Telegram "Reply", etc.)
+   ───────────────────────────────────────────── */
+
+.notification-alt-actions {
+    padding: 0 8px 14px 8px;
+}
+
+.notification-action {
+    /* Compact centered pill instead of a full-width slab */
+    margin: 0 160px;
+}
+
+.notification-action > button {
+    background: @selection;
+    color: @main-fg;
+    border: 1px solid @border;
+    border-radius: 9px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: none;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.notification-action > button:hover {
+    background: @purple;
+    color: @bg;
+    border-color: @purple;
 }
 
 
@@ -133,7 +193,8 @@
    ───────────────────────────────────────────── */
 
 .control-center {
-    background: @bg;
+    /* Same surface as the Waybar modules */
+    background: @main-bg;
     border: 1px solid @border;
     border-radius: 12px;
     padding: 14px;
@@ -306,6 +367,8 @@
 
 scrollbar {
     background: transparent;
+    min-width: 0;
+    min-height: 0;
 }
 
 scrollbar slider {
@@ -313,11 +376,7 @@ scrollbar slider {
     border-radius: 4px;
     min-width: 4px;
     min-height: 4px;
-    opacity: 0.6;
-}
-
-scrollbar slider:hover {
-    opacity: 1;
+    opacity: 0;
 }
 
 
@@ -340,7 +399,9 @@ scrollbar slider:hover {
    ───────────────────────────────────────────── */
 
 .low {
-    opacity: 0.85;
+    /* Keep low-priority popups fully opaque: transparency made them hard to
+       read over bright wallpapers. */
+    opacity: 1;
 }
 
 
