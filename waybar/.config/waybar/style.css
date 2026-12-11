@@ -1,7 +1,7 @@
 @import "./theme.css";
 
 * {
-  font-family: "Inter Variable", "Hack Nerd Font Mono";
+  font-family: "Inter Variable", "Hack Nerd Font";
   font-size: 16px;
   /* min-height: 10px; */
 }
