@@ -25,6 +25,7 @@ hl.gesture({
 	fingers = 3,
 	direction = "horizontal",
 	action = "workspace",
+	scale = 2
 })
 
 hl.gesture({
@@ -36,7 +37,9 @@ hl.gesture({
 hl.config({
 	general = {
 		gaps_in = 10,
-		gaps_out = { top = 5, bottom = 10, right = 10, left = 10 },
+		-- top = waybar height (38) + previous 5px gap, because waybar no longer
+		-- reserves space (exclusive = false) so swaync can overlay it at y=0.
+		gaps_out = { top = 43, bottom = 10, right = 10, left = 10 },
 		border_size = 2,
 		resize_on_border = true,
 		allow_tearing = false,
@@ -120,6 +123,14 @@ else
 	})
 end
 
+-- Allow hyprlock to be restarted while the session is locked (used by
+-- scripts/refingerprint-after-resume.sh after suspend).
+hl.config({
+	misc = {
+		allow_session_lock_restore = true,
+	},
+})
+
 hl.config({
 	dwindle = {
 		preserve_split = true, -- You probably want this
@@ -155,7 +166,7 @@ hl.workspace_rule({
 	no_border = true,
 	on_created_empty = "kitty",
 	gaps_out = {
-		top = 5,
+		top = 43,
 		left = 10,
 		right = 10,
 		bottom = 10,
