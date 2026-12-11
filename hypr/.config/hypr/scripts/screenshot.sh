@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 
 which rofi >/dev/null 			|| sudo pacman -S --needed rofi
-which hyprshade >/dev/null 		|| sudo pacman -S --needed hyprshade
 which imv >/dev/null 			|| sudo pacman -S --needed imv
 which notify-send >/dev/null 	|| sudo pacman -S --needed libnotify
 which grimblast >/dev/null 		|| yay -S --needed grimblast-git
+# which hyprshade >/dev/null 		|| yay -S --needed hyprshade
 
 PICTURES="$HOME/Pictures"
 
 restore_shader() {
-	if [ -n "$shader" ]; then
-		hyprshade on "$shader"
-	fi
+	echo ""
+	# if [ -n "$shader" ]; then
+	# 	hyprshade on "$shader"
+	# fi
 }
 
 save_shader() {
@@ -20,7 +21,7 @@ save_shader() {
 	trap restore_shader EXIT
 }
 
-save_shader
+# save_shader
 
 save_dir="$PICTURES/screenshots/$(date +'%Y_%m_%d')/"
 save_file=screenshot_$(date '+%Hh%Mm%Ss').png
