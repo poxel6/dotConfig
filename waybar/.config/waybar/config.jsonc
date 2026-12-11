@@ -11,8 +11,16 @@
 	"layer": "top",
 	"position": "top",
 	"mode": "dock",
+	"modes": {
+		"dock": {
+			"layer": "bottom",
+			"exclusive": false,
+			"passthrough": false,
+			"visible": true
+		}
+	},
 	"height": 20,
-	"exclusive": true,
+	"exclusive": false,
 	"passthrough": false,
 	"gtk-layer-shell": true,
 	"reload_style_on_change": true,
