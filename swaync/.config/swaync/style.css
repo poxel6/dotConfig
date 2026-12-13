@@ -111,13 +111,17 @@
    (swaync sets it in code, so CSS can't control file-based icons). */
 .image {
     background: transparent;
-    border-radius: 10px;
+    border-radius: 12px;
     /* Gap between the icon and the text */
     margin: 2px 16px 2px 2px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
+/* Small app badge pinned to the album art. The music notification passes a
+   transparent icon so its cover stays uncluttered. */
 .app-icon {
     margin: 0 0 2px 2px;
+    -gtk-icon-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
 }
 
 
@@ -323,41 +327,76 @@
 
 
 /* ─────────────────────────────────────────────
-   MPRIS
+   MPRIS — Spotify-like now-playing card
    ───────────────────────────────────────────── */
 
 .widget-mpris {
-    background: @main-bg;
-    border: 1px solid @border;
-    border-radius: 12px;
-    margin: 6px;
-    padding: 10px;
+    background: transparent;
+    border: none;
+    margin: 4px 0;
+    padding: 0;
 }
 
 .widget-mpris-player {
-    padding: 6px;
+    margin: 6px 4px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.widget-mpris-player .mpris-background {
+    filter: blur(24px);
+    opacity: 0.9;
+}
+
+.widget-mpris-player .mpris-overlay {
+    padding: 14px;
+    background-color: rgba(11, 14, 20, 0.78);
+}
+
+.widget-mpris-player .mpris-overlay .widget-mpris-album-art {
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    -gtk-icon-size: 64px;
 }
 
 .widget-mpris-title {
     color: @main-fg;
-    font-weight: bold;
+    font-weight: 700;
+    font-size: 15px;
 }
 
 .widget-mpris-subtitle {
     color: @grey;
+    font-size: 13px;
 }
 
-.widget-mpris > box > button {
+.widget-mpris-player .mpris-overlay button {
     background: transparent;
     color: @main-fg;
-    border-radius: 8px;
+    border-radius: 50%;
+    -gtk-icon-size: 18px;
+    min-width: 30px;
+    min-height: 30px;
+    padding: 4px;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.widget-mpris-player .mpris-overlay button:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: @purple;
+}
+
+/* Carousel arrows when more than one player is active */
+.widget-mpris > box > button {
+    background: transparent;
+    color: @grey;
     border: none;
-    transition: all 0.2s ease;
+    border-radius: 8px;
 }
 
 .widget-mpris > box > button:hover {
     background: @hover;
-    color: @purple;
+    color: @main-fg;
 }
 
 
