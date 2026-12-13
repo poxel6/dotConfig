@@ -1,0 +1,218 @@
+#!/usr/bin/env bash
+#
+# music-art — resolve album art for the active MPRIS player or a media file.
+#
+#   music-art current        Print the current track's art path, then a tooltip line.
+#   music-art file <path>    Print a cached cover for a local media file.
+#
+# Embedded covers are extracted with ffmpeg (most of the library has embedded
+# art instead of cover.jpg). Results are cached so polling the bar is cheap.
+
+set -u
+
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/music-art"
+mkdir -p "$cache" || exit 1
+
+cover_names=(
+  cover.jpg cover.png cover.jpeg cover.webp
+  folder.jpg folder.png folder.jpeg folder.webp
+  front.jpg front.png front.jpeg front.webp
+  AlbumArt.jpg AlbumArt.png AlbumArt.jpeg AlbumArt.webp
+  AlbumArtwork.jpg AlbumArtwork.png AlbumArtwork.jpeg AlbumArtwork.webp
+)
+
+hash() {
+  printf '%s' "$1" | sha256sum | cut -d' ' -f1
+}
+
+# decode_data_uri <uri> <cache-basename>  -> prints the decoded file path
+decode_data_uri() {
+  local uri="$1" base="$2" mime ext out tmp
+  case "$uri" in
+    data:*base64,*) ;;
+    *) return 1 ;;
+  esac
+
+  mime="${uri#data:}"
+  mime="${mime%%,*}"
+  mime="${mime%%;*}"
+  case "$mime" in
+    image/jpeg | image/jpg) ext=jpg ;;
+    image/png) ext=png ;;
+    image/webp) ext=webp ;;
+    image/gif) ext=gif ;;
+    *) ext=img ;;
+  esac
+
+  out="$cache/$base.$ext"
+  if [[ -s "$out" ]]; then
+    printf '%s\n' "$out"
+    return 0
+  fi
+
+  tmp="$(mktemp --suffix=".$ext" "$cache/.art.XXXXXX")" || return 1
+  if printf '%s' "${uri#*base64,}" | base64 -d >"$tmp" 2>/dev/null && [[ -s "$tmp" ]]; then
+    mv -f "$tmp" "$out"
+    printf '%s\n' "$out"
+    return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
+
+# extract_embedded <file>  -> prints the extracted art path
+extract_embedded() {
+  local file="$1" key out tmp
+  key="$(hash "$(stat -c '%n|%s|%Y' -- "$file" 2>/dev/null || printf '%s' "$file")")"
+  out="$cache/file-$key.jpg"
+  if [[ -s "$out" ]]; then
+    printf '%s\n' "$out"
+    return 0
+  fi
+
+  tmp="$(mktemp --suffix=.jpg "$cache/.art.XXXXXX")" || return 1
+  if ffmpeg -v error -y -i "$file" -map 0:v:0 -frames:v 1 \
+    -vf 'scale=512:512:force_original_aspect_ratio=decrease' "$tmp" \
+    >/dev/null 2>&1 && [[ -s "$tmp" ]]; then
+    mv -f "$tmp" "$out"
+    printf '%s\n' "$out"
+    return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
+
+file_art() {
+  local file="$1" dir name path
+  [[ -f "$file" ]] || return 1
+  file="$(realpath -- "$file" 2>/dev/null || printf '%s' "$file")"
+  dir="$(dirname -- "$file")"
+
+  for name in "${cover_names[@]}"; do
+    path="$dir/$name"
+    if [[ -f "$path" ]]; then
+      printf '%s\n' "$path"
+      return 0
+    fi
+  done
+
+  extract_embedded "$file"
+}
+
+# round_art <image> -> prints a 64px PNG with rounded corners (for the bar)
+round_art() {
+  local src="$1" key out svg tmp mime b64
+  command -v rsvg-convert >/dev/null 2>&1 || {
+    printf '%s\n' "$src"
+    return 0
+  }
+
+  key="$(hash "$(stat -c '%n|%s|%Y' -- "$src" 2>/dev/null || printf '%s' "$src")")"
+  out="$cache/round-$key.png"
+  if [[ -s "$out" ]]; then
+    printf '%s\n' "$out"
+    return 0
+  fi
+
+  mime="$(file --mime-type -b "$src" 2>/dev/null)" || mime=image/jpeg
+  b64="$(base64 -w0 <"$src" 2>/dev/null)" || {
+    printf '%s\n' "$src"
+    return 0
+  }
+  svg="$(mktemp --suffix=.svg "$cache/.art.XXXXXX")" || {
+    printf '%s\n' "$src"
+    return 0
+  }
+  tmp="$(mktemp --suffix=.png "$cache/.art.XXXXXX")" || {
+    rm -f "$svg"
+    printf '%s\n' "$src"
+    return 0
+  }
+
+  {
+    printf '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">'
+    printf '<defs><clipPath id="r"><rect width="64" height="64" rx="12" ry="12"/></clipPath></defs>'
+    printf '<image href="data:%s;base64,%s" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#r)"/>' "$mime" "$b64"
+    printf '</svg>'
+  } >"$svg"
+
+  if rsvg-convert -w 64 -h 64 -o "$tmp" "$svg" >/dev/null 2>&1 && [[ -s "$tmp" ]]; then
+    mv -f "$tmp" "$out"
+    rm -f "$svg"
+    printf '%s\n' "$out"
+    return 0
+  fi
+
+  rm -f "$svg" "$tmp"
+  printf '%s\n' "$src"
+}
+
+current_art() {
+  local rounded="$1" info uri title artist album art=""
+  if command -v playerctl >/dev/null 2>&1; then
+    info="$(playerctl metadata --format $'{{mpris:artUrl}}\x1f{{title}}\x1f{{artist}}\x1f{{album}}' 2>/dev/null)" || info=""
+  fi
+
+  if [[ -n "$info" ]]; then
+    IFS=$'\x1f' read -r uri title artist album <<<"$info"
+
+    case "$uri" in
+      data:*)
+        art="$(decode_data_uri "$uri" "mpris-$(hash "$uri")")" || art=""
+        ;;
+      file://*)
+        art="${uri#file://}"
+        art="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "$art" 2>/dev/null)" || art=""
+        [[ -f "$art" ]] || art=""
+        ;;
+      http://* | https://*)
+        art="$cache/net-$(hash "$uri").jpg"
+        if [[ ! -s "$art" ]]; then
+          local tmp
+          tmp="$(mktemp --suffix=.jpg "$cache/.art.XXXXXX")" || tmp=""
+          if [[ -n "$tmp" ]] && curl -fsSL --max-time 6 -o "$tmp" "$uri" 2>/dev/null && [[ -s "$tmp" ]]; then
+            mv -f "$tmp" "$art"
+          else
+            [[ -n "$tmp" ]] && rm -f "$tmp"
+            art=""
+          fi
+        fi
+        ;;
+    esac
+  fi
+
+  # Waybar's image module keeps the previous path when the script prints
+  # nothing. A guaranteed-missing path makes it hide and clear the chip.
+  if [[ -z "$art" ]]; then
+    printf '%s\n' "$cache/.no-art"
+    return 0
+  fi
+
+  [[ "$rounded" == "1" ]] && art="$(round_art "$art")"
+
+  printf '%s\n' "$art"
+  local tip="$title"
+  [[ -n "$artist" ]] && tip="$tip — $artist"
+  [[ -n "$album" ]] && tip="$tip ($album)"
+  printf '%s\n' "$tip"
+}
+
+mode="${1:-current}"
+rounded=0
+if [[ "$mode" == "current" && "${2:-}" == "--rounded" ]]; then
+  rounded=1
+fi
+
+case "$mode" in
+  current)
+    current_art "$rounded"
+    ;;
+  file)
+    [[ $# -ge 2 ]] || exit 2
+    file_art "$2"
+    ;;
+  *)
+    printf 'usage: %s current [--rounded] | file <path>\n' "${0##*/}" >&2
+    exit 2
+    ;;
+esac

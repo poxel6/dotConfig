@@ -6,7 +6,7 @@ plDIR="$mDIR/Playlists"
 volume=75
 
 notification() {
-	notify-send -a Music -n audio-headphones-symbolic -u low -i audio-headphones-symbolic "Now Playing:" "$@"
+	notify-send -a Music -u low -i audio-x-generic-symbolic "Music" "$@"
 }
 
 declare -A online_music=(
@@ -51,7 +51,6 @@ play_local_music() {
 	# Find the corresponding file path based on user's choice and set that to play the song then continue on the list
 	for (( i=0; i<"${#filenames[@]}"; ++i )); do
 		if [ "${filenames[$i]}" = "$choice" ]; then
-			notification "$choice"
 			mpv --volume=$volume --playlist-start="$i" --loop-playlist --vid=no  "${local_music[@]}"
 			break
 		fi
@@ -59,7 +58,6 @@ play_local_music() {
 }
 
 shuffle_local_music() {
-	notification "Shuffle Play local music"
 	mpv --volume=$volume --shuffle --loop-playlist --vid=no "$mDIR"
 }
 
@@ -74,8 +72,6 @@ play_online_music() {
 
 	link="${online_music[$choice]}"
 
-	notification "$choice"
-
 	mpv --volume=$volume --shuffle --vid=no "$link" # Play the selected online music using mpv
 }
 
@@ -87,7 +83,6 @@ play_playlist() {
 	set +o noglob
 	for (( i=0; i<"${#playlists[@]}"; ++i )); do
 		if [ $(basename "${playlists[$i]}") = "$choice" ]; then
-			notification "$choice"
 			mpv --volume=$volume --loop-playlist --vid=no "$plDIR/$choice"
 			break
 		fi
@@ -104,7 +99,7 @@ stop_music() {
 				kill -9 $pid || true 
 			fi
 		done
-		notification "Music stopped" || true
+		notification "Playback stopped" || true
 	fi
 }
 
