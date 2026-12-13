@@ -39,6 +39,7 @@
 	"modules-left": [
 		"clock",
 		"wireplumber",
+		"image#album-art",
 		"mpris",
 		"custom/update"
 	],

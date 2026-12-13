@@ -1,15 +1,17 @@
 {
 	"mpris": {
-		"format": "<span font_size='13000'>{player_icon}</span> {title}",
-		"format-paused": "<span font_size='13000'>{status_icon}</span> <i>{title}</i>",
-		"player-icons": {
-			"default": "▶",
-			"mpv": "🎵"
-		},
-		"status-icons": {
-			"paused": "⏸"
-		},
-		"tooltip-format": "<span font_size='13000'>{player_icon}</span> {artist}: {title}",
+		"format": "{title}",
+		"format-paused": "<span foreground='#565B66'>{title}</span>",
+		"tooltip-format": "<b>{title}</b>\n{artist}\n{album}",
 		"ignored-players": ["brave"]
+	},
+	"image#album-art": {
+		"exec": "$HOME/.local/share/bin/music-art current --rounded",
+		"size": 18,
+		"interval": 1,
+		"tooltip": true,
+		"on-click": "playerctl play-pause",
+		"on-click-middle": "playerctl previous",
+		"on-click-right": "playerctl next"
 	}
 }
