@@ -1,0 +1,103 @@
+#!/bin/sh
+# Low-battery power saving.
+#
+#   <= 20% on battery : dim the screen to the minimum
+#   <= 10% on battery : enable gamemode (no animations, no waybar)
+#   charging / above  : undo whatever this script changed
+#
+# Started by battery-guard.timer (systemd --user) every 20 seconds.
+# Thresholds can be overridden in ~/.config/battery-guard.env, e.g.
+#   DIM_AT=20
+#   GAME_AT=10
+
+set -u
+
+DIM_AT=${DIM_AT:-20}
+GAME_AT=${GAME_AT:-10}
+
+bat=/sys/class/power_supply/BAT0
+ac=/sys/class/power_supply/AC
+
+[ -r "$bat/capacity" ] || exit 0
+
+cap=$(cat "$bat/capacity")
+ac_on=$(cat "$ac/online" 2>/dev/null || echo 0)
+
+# External power is what matters, not "Charging": the charge limit can hold
+# the battery at its target while the laptop is plugged in.
+external=0
+[ "$ac_on" = "1" ] && external=1
+
+state_dir="${XDG_RUNTIME_DIR:-/tmp}/battery-guard"
+state_file="$state_dir/state"
+mkdir -p "$state_dir" 2>/dev/null || true
+
+dimmed=0
+saved=0
+game=0
+[ -r "$state_file" ] && . "$state_file"
+
+notify() {
+	command -v notify-send >/dev/null 2>&1 || return 0
+	notify-send -a Battery -u "$1" -i "$2" "$3" "$4" >/dev/null 2>&1 || true
+}
+
+hypr() {
+	command -v hyprctl >/dev/null 2>&1 || return 1
+	hyprctl "$@" >/dev/null 2>&1
+}
+
+gamemode_on() {
+	hypr version || return 1
+	# This Hyprland build has no `hyprctl keyword`; run the same hl.config
+	# calls as gamemode.lua through its Lua evaluator instead.
+	hypr eval 'hl.config({ general = { gaps_in = 0, gaps_out = 0, border_size = 0 }, animations = { enabled = false }, decoration = { shadow = { enabled = false }, blur = { enabled = false }, rounding = 0 } })'
+	pkill -x waybar >/dev/null 2>&1 || true
+	notify critical battery-caution-symbolic \
+		"Battery ${cap}%: gamemode on" \
+		"Animations and waybar disabled to save power."
+}
+
+gamemode_off() {
+	hypr reload
+	if ! pgrep -x waybar >/dev/null 2>&1; then
+		setsid waybar >/dev/null 2>&1 &
+	fi
+	notify normal battery-good-symbolic \
+		"Gamemode off" \
+		"Power restored; brightness and desktop effects are back."
+}
+
+# --- undo ---------------------------------------------------------------
+if [ "$external" = 1 ] || [ "$cap" -gt "$DIM_AT" ]; then
+	if [ "$dimmed" = 1 ]; then
+		brightnessctl set "$saved" >/dev/null 2>&1 || true
+		dimmed=0
+		saved=0
+	fi
+fi
+
+if [ "$external" = 1 ] || [ "$cap" -gt "$GAME_AT" ]; then
+	if [ "$game" = 1 ]; then
+		gamemode_off
+		game=0
+	fi
+fi
+
+# --- act ----------------------------------------------------------------
+if [ "$external" = 0 ] && [ "$cap" -le "$DIM_AT" ] && [ "$dimmed" = 0 ]; then
+	if cur=$(brightnessctl -m 2>/dev/null | cut -d, -f3) && [ -n "$cur" ]; then
+		if brightnessctl set 1% >/dev/null 2>&1; then
+			saved=$cur
+			dimmed=1
+		fi
+	fi
+fi
+
+if [ "$external" = 0 ] && [ "$cap" -le "$GAME_AT" ] && [ "$game" = 0 ]; then
+	if gamemode_on; then
+		game=1
+	fi
+fi
+
+printf 'dimmed=%s\nsaved=%s\ngame=%s\n' "$dimmed" "$saved" "$game" > "$state_file"

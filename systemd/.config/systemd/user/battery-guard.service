@@ -1,0 +1,11 @@
+[Unit]
+Description=Low-battery power saving (screen dim + gamemode)
+Documentation=file:///home/conch/dotConfig/scripts/.local/share/bin/battery-guard
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/bin/battery-guard
+EnvironmentFile=-%h/.config/battery-guard.env
+# Leave the waybar we start on restore running after this unit exits.
+KillMode=process

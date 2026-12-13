@@ -1,0 +1,19 @@
+# Low-battery notifications handled by batsignal.
+# warning 20% -> critical 10% -> danger 5%
+-a
+Battery
+-I
+battery-caution-symbolic
+-w
+20
+-c
+10
+-d
+5
+# Check every 60 seconds. Without this, batsignal sleeps for hours when the
+# battery is far from a threshold and can overshoot 20/10/5.
+-m
++60
+# The danger level runs a command instead of notifying, so send the 5% alert.
+-D
+notify-send -a Battery -u critical -i battery-caution-symbolic "Battery at 5%" "Plug in now to avoid shutdown."

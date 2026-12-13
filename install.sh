@@ -7,7 +7,7 @@ base() {
 		emacs neovim \
 		go rustup fasm \
 		man-db man-pages \
-		pacman-contrib fd fastfetch ripgrep eza fzf stow tokei bat cliphist \
+		pacman-contrib fd fastfetch ripgrep eza fzf stow tokei bat cliphist batsignal \
 		--noconfirm
 	echo "Finished installing base packages..."
 }

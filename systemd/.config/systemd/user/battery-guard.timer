@@ -1,0 +1,11 @@
+[Unit]
+Description=Check the battery for low-power actions
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=20s
+AccuracySec=5s
+Unit=battery-guard.service
+
+[Install]
+WantedBy=timers.target
