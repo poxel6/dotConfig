@@ -2,7 +2,7 @@
 	"memory": {
 		"interval": 30,
 		"format": "{used:0.1f}G 󰍛",
-		"tooltip-format": "󰍛  Memory\n━━━━━━━━━━━━━━━━\n  Used:        {used:0.1f} GiB\n󰘚  Available:  {avail:0.1f} GiB\n󰋊  Total:        {total:0.1f} GiB\n\n󰟙  Swap\n━━━━━━━━━━━━━━━━\n  Used:      {swapUsed:0.1f} GiB\n󰋊  Total:      {swapTotal:0.1f} GiB",
+		"tooltip-format": "󰍛  Memory\n<span font_family='Hack Nerd Font'>━━━━━━━━━━━━━━━━━━━━━━━━\n  Used:       {used:>5.1f} GiB\n󰘚  Available:  {avail:>5.1f} GiB\n󰋊  Total:      {total:>5.1f} GiB</span>\n\n󰟙  Swap\n<span font_family='Hack Nerd Font'>━━━━━━━━━━━━━━━━━━━━━━━━\n  Used:       {swapUsed:>5.1f} GiB\n󰋊  Total:      {swapTotal:>5.1f} GiB</span>",
 		"max-length": 10
 	}
 }

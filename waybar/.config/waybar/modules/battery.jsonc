@@ -11,7 +11,7 @@
 			"charging": ["󰢟", "󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉"]
 		},
 		"tooltip": true,
-		"tooltip-format": "󰁹  Battery\n━━━━━━━━━━━━━━━━\n󰁹  Charge:      {capacity}%\n󱐋  Power:        {power} W\n󰥔  Remaining:  {time}\n󱈑  Health:        {health}%\n󰞇  Cycles:       {cycles}"
+		"tooltip-format": "󰁹  Battery\n<span font_family='Hack Nerd Font'>━━━━━━━━━━━━━━━━━━━━━━━━\n󰁹  Charge:     {capacity:>8}%\n󱐋  Power:      {power:>7.1f} W\n󰥔  Remaining:  {time:>9}\n󱈑  Health:     {health:>8}%\n󰞇  Cycles:     {cycles:>9}</span>"
 
 	}
 }
