@@ -52,6 +52,7 @@ tooltip {
 #clock,
 #memory,
 #cpu,
+#custom-cpu,
 #mpris,
 #network,
 #pulseaudio,
@@ -99,7 +100,8 @@ tooltip {
 
 #memory,
 #battery,
-#cpu {
+#cpu,
+#custom-cpu {
 	border: 0;
 	margin: 2px 0 0 0;
 	border-radius: 0;
@@ -108,7 +110,8 @@ tooltip {
 	border-bottom: 1px solid @border;
 }
 
-#cpu {
+#cpu,
+#custom-cpu {
 	border-right: 1px solid @border;
 	margin: 2px 5px 0 0;
 	padding: 0 15px 0 5px;

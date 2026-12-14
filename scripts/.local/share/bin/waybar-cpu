@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Waybar CPU module with package temperature in the tooltip."""
+
+import glob
+import json
+import os
+import time
+
+
+def read_cpu_times():
+    stats = {}
+    with open("/proc/stat", encoding="utf-8") as f:
+        for line in f:
+            if not line.startswith("cpu"):
+                continue
+            parts = line.split()
+            name = parts[0]
+            if name == "cpu":
+                cpu_id = -1
+            else:
+                try:
+                    cpu_id = int(name[3:])
+                except ValueError:
+                    continue
+            values = [int(v) for v in parts[1:9]]
+            idle = values[3] + (values[4] if len(values) > 4 else 0)
+            stats[cpu_id] = (sum(values), idle)
+    return stats
+
+
+def cpu_percentages():
+    before = read_cpu_times()
+    time.sleep(0.3)
+    after = read_cpu_times()
+
+    def pct(cpu_id):
+        if cpu_id not in before or cpu_id not in after:
+            return 0
+        total_delta = after[cpu_id][0] - before[cpu_id][0]
+        idle_delta = after[cpu_id][1] - before[cpu_id][1]
+        if total_delta <= 0:
+            return 0
+        return round(100 * (total_delta - idle_delta) / total_delta)
+
+    total = pct(-1)
+    cores = [pct(c) for c in sorted(k for k in after if k >= 0)]
+    return total, cores
+
+
+def cpu_frequencies():
+    freqs = []
+    for path in glob.glob("/sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq"):
+        try:
+            with open(path, encoding="utf-8") as f:
+                freqs.append(int(f.read().strip()) / 1_000_000)
+        except (OSError, ValueError):
+            pass
+    if not freqs:
+        return 0.0, 0.0, 0.0
+    return sum(freqs) / len(freqs), max(freqs), min(freqs)
+
+
+def read_coretemp():
+    for base in sorted(glob.glob("/sys/class/hwmon/hwmon*")):
+        try:
+            with open(os.path.join(base, "name"), encoding="utf-8") as f:
+                if f.read().strip() != "coretemp":
+                    continue
+            with open(os.path.join(base, "temp1_input"), encoding="utf-8") as f:
+                return int(f.read().strip()) / 1000
+        except (OSError, ValueError):
+            continue
+    for base in sorted(glob.glob("/sys/class/thermal/thermal_zone*")):
+        try:
+            with open(os.path.join(base, "type"), encoding="utf-8") as f:
+                if f.read().strip() != "x86_pkg_temp":
+                    continue
+            with open(os.path.join(base, "temp"), encoding="utf-8") as f:
+                return int(f.read().strip()) / 1000
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def main():
+    usage, cores = cpu_percentages()
+    avg_freq, max_freq, min_freq = cpu_frequencies()
+    temp = read_coretemp()
+    load = os.getloadavg()[0]
+    temp_text = f"{temp:.0f}°C" if temp is not None else "N/A"
+
+    tooltip_lines = [
+        "  CPU",
+        "━━━━━━━━━━━━━━━━",
+        f"󰍛  Usage:       {usage}%",
+        f"󰊚  Load:        {load:.2f}",
+        f"󰔐  Frequency:   {avg_freq:.2f} GHz",
+        f"󰔏  Temperature: {temp_text}",
+        f"󰓅  Maximum:     {max_freq:.2f} GHz",
+        f"󰚀  Minimum:     {min_freq:.2f} GHz",
+        "",
+        "󰻠  Per Core",
+        "━━━━━━━━━━━━━━━━",
+    ]
+    for i, core_usage in enumerate(cores[:2], start=1):
+        tooltip_lines.append(f"󰍛  Core {i}:      {core_usage}%")
+
+    print(json.dumps({
+        "text": f"{usage:>2}% 󰻠",
+        "tooltip": "\n".join(tooltip_lines),
+    }, ensure_ascii=False, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()

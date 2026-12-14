@@ -48,7 +48,7 @@
 	"modules-right": [
 		"memory",
 		"battery",
-		"cpu",
+		"custom/cpu",
 		"custom/timer",
 		"idle_inhibitor",
 		"custom/notification",
