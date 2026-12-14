@@ -1,6 +1,6 @@
 {
 	"cpu": {
-		"interval": 10,
+		"interval": 30,
 		"format": "{usage:>2}% 󰻠",
 		"tooltip": true,
 		"tooltip-format": "  CPU\n━━━━━━━━━━━━━━━━\n󰍛  Usage:       {usage}%\n󰊚  Load:        {load}\n󰔐  Frequency:   {avg_frequency} GHz\n󰓅  Maximum:     {max_frequency} GHz\n󰚀  Minimum:     {min_frequency} GHz\n\n󰻠  Per Core\n━━━━━━━━━━━━━━━━\n󰍛  Core 1:      {usage0}%\n󰍛  Core 2:      {usage1}%",

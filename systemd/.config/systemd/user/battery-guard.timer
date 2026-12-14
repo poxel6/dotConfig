@@ -2,9 +2,9 @@
 Description=Check the battery for low-power actions
 
 [Timer]
-OnBootSec=20s
-OnUnitActiveSec=20s
-AccuracySec=5s
+OnBootSec=30s
+OnUnitActiveSec=60s
+AccuracySec=10s
 Unit=battery-guard.service
 
 [Install]

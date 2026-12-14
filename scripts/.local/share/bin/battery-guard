@@ -5,7 +5,7 @@
 #   <= 10% on battery : enable gamemode (no animations, no waybar)
 #   charging / above  : undo whatever this script changed
 #
-# Started by battery-guard.timer (systemd --user) every 20 seconds.
+# Started by battery-guard.timer (systemd --user) every 60 seconds.
 # Thresholds can be overridden in ~/.config/battery-guard.env, e.g.
 #   DIM_AT=20
 #   GAME_AT=10
