@@ -61,7 +61,12 @@ gamemode_on() {
 gamemode_off() {
 	hypr reload
 	if ! pgrep -x waybar >/dev/null 2>&1; then
-		setsid waybar >/dev/null 2>&1 &
+		# Start waybar outside this oneshot unit's cgroup, otherwise systemd
+		# logs a "left-over process" warning on every timer tick.
+		if ! systemd-run --user --quiet --collect --no-block \
+			--unit=battery-guard-waybar waybar >/dev/null 2>&1; then
+			setsid waybar >/dev/null 2>&1 &
+		fi
 	fi
 	notify normal battery-good-symbolic \
 		"Gamemode off" \
