@@ -1,6 +1,7 @@
 #!/bin/zsh
 
 export MANPAGER='nvim +Man!'
-man "$(print -rl -- ${(k)commands} | fzf --prompt='man> ')"
-
+CHOICE="$(print -rl -- ${(k)commands} | fzf --no-color --reverse --no-scrollbar --prompt='man> ')"
+kitten @ set-window-title "man $CHOICE"
+man "$CHOICE"
 kitten @ close-tab --self
