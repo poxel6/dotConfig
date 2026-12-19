@@ -11,9 +11,14 @@ projects=(
 if [[ $# -eq 1 ]]; then
 	selected=$1
 else
-	selected=$(find "${projects[@]}" \
-		-mindepth 1 -maxdepth 1 -type d,l |
-		fzf --color="bw" --no-scrollbar)
+	mapfile -t bigfiles < <(find "${projects[@]}" -mindepth 1 -maxdepth 1 -type d,l)
+
+	bigfiles+=("$HOME/.local/share/bin/")
+
+	selected=$(
+		IFS=$'\n'
+		echo "${bigfiles[*]}" | fzf --no-color --reverse --no-scrollbar
+	)
 fi
 
 if [[ -z $selected ]]; then
