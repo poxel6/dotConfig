@@ -11,12 +11,9 @@ export PATH="$HOME/Personal/dev:$PATH"
 [ -d "$XDG_CONFIG_HOME"/zsh ] || mkdir -p "$XDG_CONFIG_HOME"/zsh
 [ -d "$XDG_CACHE_HOME"/zsh ] || mkdir -p "$XDG_CACHE_HOME"/zsh
 
-# Customization
-HISTSIZE=1000000
-SAVEHIST=1000000
 HISTFILE="$XDG_CACHE_HOME"/zsh/history
-HISTSIZE=100000
-SAVEHIST=100000
+HISTSIZE=10000
+SAVEHIST=10000
 
 setopt appendhistory
 setopt autocd beep extendedglob notify
