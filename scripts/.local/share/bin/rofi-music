@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Variables
-mDIR="/mnt/games/Music/"
+mDIR="$HOME/Music"
 plDIR="$mDIR/Playlists"
 volume=75
 

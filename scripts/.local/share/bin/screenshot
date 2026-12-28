@@ -3,18 +3,19 @@
 PICTURES="$HOME/Pictures"
 
 restore_shader() {
-	if [ -n "$shader" ]; then
-		hyprshade on "$shader"
-	fi
+	echo ""
+	# if [ -n "$shader" ]; then
+	# 	hyprshade on "$shader"
+	# fi
 }
 
-save_shader() {
-	shader=$(hyprshade current)
-	hyprshade off
-	trap restore_shader EXIT
-}
+# save_shader() {
+# 	shader=$(hyprshade current)
+# 	hyprshade off
+# 	trap restore_shader EXIT
+# }
 
-save_shader
+# save_shader
 
 swappy_dir="$XDG_CONFIG_HOME/swappy/"
 save_dir="$PICTURES/screenshots/$(date +'%Y_%m_%d')/"
@@ -66,5 +67,5 @@ mv "$temp_screenshot" "$save_dir/$save_file"
 imv "$save_dir/$save_file"
 
 if [ -f "${save_dir}/${save_file}" ]; then
-	notify-send -a "t1" -i "${save_dir}/${save_file}" "saved in ${save_dir}"
+	notify-send -a "t1" -i "${save_dir}/${save_file}" "saved in ${save_dir}" -u low 
 fi

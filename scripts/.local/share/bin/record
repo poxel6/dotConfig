@@ -2,9 +2,10 @@
 
 CODEC=hevc_vaapi
 FPS=60
-MONITOR="DP-2"
-AUDIO="alsa_output.pci-0000_00_1f.3.analog-stereo.monitor"
-QP=20
+MONITOR="eDP-1"
+DEFAULT_SINK="$(pactl get-default-sink 2>/dev/null)"
+AUDIO="${DEFAULT_SINK:-alsa_output.pci-0000_00_1f.3.analog-stereo}.monitor"
+QP=26
 
 TIME=$(date '+%Hh%Mm%Ss')
 DATE=$(date '+%Y_%m_%d')
@@ -19,10 +20,9 @@ recording_base() {
 		-r "$FPS" \
 		--codec "$CODEC" \
 		-p qp=$QP \
-		--force-yuv \
 		--output "$MONITOR" \
-		--audio "$AUDIO" \
-		--file "$DIR/$NAME.mp4"
+		--audio="$AUDIO" \
+		-f "$DIR/$NAME.mp4"
 }
 
 notification() {
