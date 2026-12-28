@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+[ -d ~/dotConfig ] || git clone https://github.com/poxel6/dotConfig ~/dotConfig
+
+case "$1" in
+"minimal" | "mini" | "server")
+	rm ~/.zshrc
+	rm ~/.bashrc
+
+	mkdir -p ~/.local/share/bin
+
+	cd ~/dotConfig
+	stow -R bash tmux scripts git
+	;;
+
+"desktop" | "laptop")
+	cd ~/dotConfig
+	stow -R zsh bash tmux scripts git nvim starship fastfetch hypr waybar kitty swaync
+
+	read -n 1 -p "[INSTALL]: update system and install required packages? [yN]: " -r update_and_install
+	echo
+	if [[ $update_and_install =~ ^[Yy]$ ]]; then
+		sudo pacman -Syu --noconfirm - <~/dotConfig/requirements.txt
+	fi
+
+	read -n 1 -p "[INSTALL]: update aur packages too? [yN]: " -r update_aur
+	echo
+	if [[ $update_aur =~ ^[Yy]$ ]]; then
+		yay -Syu --noconfirm - <~/dotConfig/requirements.aur.txt
+	fi
+	;;
+*)
+	cd ~/dotConfig
+	stow -R zsh bash tmux scripts git nvim starship fastfetch
+	;;
+esac
