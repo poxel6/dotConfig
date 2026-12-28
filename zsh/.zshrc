@@ -29,11 +29,7 @@ setopt HIST_SAVE_NO_DUPS
 setopt HIST_FIND_NO_DUPS
 
 bindkey -e
-# Unified workflow keys. The same alt+e / alt+t are bound in tmux (~/.config/tmux/tmux.conf),
-# so they work identically inside and outside tmux, in any terminal.
-# (Moved off alt+1/alt+2 because Ghostty reserves alt+1..9 for tab switching.)
 bindkey -s "^[e" "tmux-sessionizer^M"    # alt+e: fuzzy sessionizer
-bindkey -s "^[t" "tmp^M"                 # alt+t: new scratch tmux session
 bindkey -s "^[r" "source $HOME/.zshrc^M" # alt+r: reload zsh config
 
 # Scripts
