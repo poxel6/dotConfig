@@ -1,4 +1,0 @@
-grimblast
-imv
-slurp
-hyprshade
