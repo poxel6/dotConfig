@@ -472,6 +472,6 @@ hl.workspace_rule({
 })
 
 hl.workspace_rule({
-	workspace = "6",
+	workspace = "5",
 	monitor = "DP-3",
 })
