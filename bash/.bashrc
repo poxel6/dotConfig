@@ -1,3 +1,5 @@
+export NERD_FONT=1		# used for prompt character symbol
+
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_CACHE_HOME="$HOME/.cache"
 export XDG_DATA_HOME="$HOME/.local/share/"
@@ -27,32 +29,49 @@ command -v eza &>/dev/null && alias ll='eza -hAlstype -F --icons=always'
 command -v eza &>/dev/null && alias lt='eza --tree -Astype -F --icons=never'
 
 prompt_command_builder() {
-	local status="$?"
+	local LAST_COMMAND_EXIT_CODE="$?"
 	IS_STARSHIP_AVAILABLE=$(command -v starship &>/dev/null; echo $?)
 	if [[ ! $IS_STARSHIP_AVAILABLE == 0 ]]; then
 		eval "$(starship init bash)"
 	else
-		local PS1_CMD1=$(git branch --show-current 2>/dev/null)
+		local MY_PROMPT_GIT_BRANCH_CMD=$(git branch --show-current 2>/dev/null)
+		local MY_PROMPT_GIT_REMOTE_CMD="$(git remote show 2>/dev/null)"
 
 		local MY_PROMPT_RESET='\[\e[0m\]'
-		local MY_PROMPT_HOSTNAME=''
-		[ -n "$SSH_CLIENT" ] && local MY_PROMPT_HOSTNAME='\[\e[38;5;133;1m\]\h '  # We are in SSH
-
 		local MY_PROMPT_CWD='\w'
-		local MY_PROMPT_GIT_BRANCH="\[\e[2m\]$PS1_CMD1"
 		local MY_PROMPT_NEWLINE='\n'
+		local MY_PROMPT_GIT_BRANCH="\[\e[2m\]$MY_PROMPT_GIT_BRANCH_CMD"
 
-		if [[ $status == 0 || $status == 130 ]]; then
-			MY_PROMPT_CHARACTER_NERDFONT='\[\e[38;5;40m\]󰘧'
-			MY_PROMPT_CHARACTER_REGULARFONT='\[\e[38;5;40m\]$'
+		# GIT REMOTE
+		if [[ $MY_PROMPT_GIT_REMOTE_CMD == 'origin' ]];then
+			local MY_PROMPT_GIT_REMOTE=''
 		else
-			MY_PROMPT_CHARACTER_NERDFONT='\[\e[38;5;160m\]󰘧'
-			MY_PROMPT_CHARACTER_REGULARFONT='\[\e[38;5;160m\]$'
+			local MY_PROMPT_GIT_REMOTE="\[\e[2m\]:$MY_PROMPT_GIT_REMOTE_CMD"
+		fi
+
+		# SHOW HOSTNAME ONLY IN SSH
+		if [ -n "$SSH_CLIENT" ]; then
+			local MY_PROMPT_HOSTNAME='\[\e[38;5;133;1m\]\h '  # We are in SSH
+		else
+			local MY_PROMPT_HOSTNAME=''
+		fi
+
+		if [[ $NERD_FONT == 1 ]];then
+			local MY_PROMPT_CHARACTER='󰘧'
+		else 
+			local MY_PROMPT_CHARACTER='$'
+		fi
+
+		# EXIT CODE CHARACTER COLOR		130 is CTRL-c
+		if [[ $LAST_COMMAND_EXIT_CODE == 0 || $LAST_COMMAND_EXIT_CODE == 130 ]]; then
+			MY_PROMPT_CHARACTER_NERDFONT="\[\e[38;5;40m\]$MY_PROMPT_CHARACTER"
+		else
+			MY_PROMPT_CHARACTER_NERDFONT="\[\e[38;5;160m\]$MY_PROMPT_CHARACTER"
 		fi
 
 		PS1="$MY_PROMPT_NEWLINE\
 $MY_PROMPT_CWD \
-$MY_PROMPT_GIT_BRANCH \
+$MY_PROMPT_GIT_BRANCH$MY_PROMPT_GIT_REMOTE \
 $MY_PROMPT_NEWLINE\
 $MY_PROMPT_RESET\
 $MY_PROMPT_HOSTNAME\
