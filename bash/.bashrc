@@ -35,7 +35,9 @@ prompt_command_builder() {
 		local PS1_CMD1=$(git branch --show-current 2>/dev/null)
 
 		local MY_PROMPT_RESET='\[\e[0m\]'
-		local MY_PROMPT_HOSTNAME='\[\e[38;5;133;1m\]\h'
+		local MY_PROMPT_HOSTNAME=''
+		[ -n "$SSH_CLIENT" ] && local MY_PROMPT_HOSTNAME='\[\e[38;5;133;1m\]\h '  # We are in SSH
+
 		local MY_PROMPT_CWD='\w'
 		local MY_PROMPT_GIT_BRANCH='\[\e[2m\]${PS1_CMD1}'
 		local MY_PROMPT_NEWLINE='\n'
@@ -54,7 +56,7 @@ $MY_PROMPT_GIT_BRANCH \
 $MY_PROMPT_NEWLINE\
 $MY_PROMPT_RESET\
 $MY_PROMPT_HOSTNAME\
-$MY_PROMPT_RESET \
+$MY_PROMPT_RESET\
 $MY_PROMPT_CHARACTER_NERDFONT\
 $MY_PROMPT_RESET "
 	fi
