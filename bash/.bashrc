@@ -16,10 +16,6 @@ shopt -s autocd
 shopt -s extglob
 shopt -s dirspell
 
-function cd() {
-	builtin cd "$@" && ls
-}
-
 command -v nvim &>/dev/null && alias vim='nvim'
 command -v zoxide &>/dev/null && eval "$(zoxide init bash)"
 command -v fastfetch &>/dev/null && alias ff='fastfetch'
@@ -27,6 +23,21 @@ command -v fastfetch &>/dev/null && alias ff='fastfetch'
 command -v eza &>/dev/null && alias ls='eza -GAstype -F --icons=always'
 command -v eza &>/dev/null && alias ll='eza -hAlstype -F --icons=always'
 command -v eza &>/dev/null && alias lt='eza --tree -Astype -F --icons=never'
+
+alias tss='tmux-sessionizer'
+
+# Git aliases
+alias gl='git log --all --graph --decorate --pretty=one'
+alias gs='git status'
+alias gd='git diff'
+alias gc='git add -A && git commit'
+alias gp='git pull && git push'
+
+bind '"\er":"source $HOME/.bashrc\C-m"'
+
+function cd() {
+	builtin cd "$@" && ls
+}
 
 prompt_command_builder() {
 	local LAST_COMMAND_EXIT_CODE="$?"
@@ -82,13 +93,3 @@ $MY_PROMPT_RESET "
 }
 
 PROMPT_COMMAND=prompt_command_builder
-alias tss='tmux-sessionizer'
-
-# Git aliases
-alias gl='git log --all --graph --decorate --pretty=one'
-alias gs='git status'
-alias gd='git diff'
-alias gc='git add -A && git commit'
-alias gp='git pull && git push'
-
-bind '"\er":"source $HOME/.bashrc\C-m"'
