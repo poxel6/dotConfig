@@ -47,6 +47,7 @@ prompt_command_builder() {
 	else
 		local MY_PROMPT_GIT_BRANCH_CMD=$(git branch --show-current 2>/dev/null)
 		local MY_PROMPT_GIT_REMOTE_CMD="$(git remote show 2>/dev/null)"
+		local GIT_EXIT_CODE="$?"
 
 		local MY_PROMPT_RESET='\[\e[0m\]'
 		local MY_PROMPT_CWD='\w'
@@ -54,7 +55,7 @@ prompt_command_builder() {
 		local MY_PROMPT_GIT_BRANCH="\[\e[2m\]$MY_PROMPT_GIT_BRANCH_CMD"
 
 		# GIT REMOTE
-		if [[ $MY_PROMPT_GIT_REMOTE_CMD == 'origin' ]];then
+		if [[ $MY_PROMPT_GIT_REMOTE_CMD == '' || $MY_PROMPT_GIT_REMOTE_CMD == 'origin' ]];then
 			local MY_PROMPT_GIT_REMOTE=''
 		else
 			local MY_PROMPT_GIT_REMOTE="\[\e[2m\]:$MY_PROMPT_GIT_REMOTE_CMD"
