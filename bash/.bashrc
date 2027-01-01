@@ -39,7 +39,7 @@ prompt_command_builder() {
 		[ -n "$SSH_CLIENT" ] && local MY_PROMPT_HOSTNAME='\[\e[38;5;133;1m\]\h '  # We are in SSH
 
 		local MY_PROMPT_CWD='\w'
-		local MY_PROMPT_GIT_BRANCH='\[\e[2m\]${PS1_CMD1}'
+		local MY_PROMPT_GIT_BRANCH="\[\e[2m\]$PS1_CMD1"
 		local MY_PROMPT_NEWLINE='\n'
 
 		if [[ $status == 0 || $status == 130 ]]; then
