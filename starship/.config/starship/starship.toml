@@ -8,7 +8,6 @@ $directory\
 $git_branch\
 $git_status\
 $line_break\
-$username\
 $hostname\
 $python\
 $character"""
@@ -23,14 +22,8 @@ style = 'bold bright-grey'
 
 [hostname]
 ssh_only = true
-format = '[[@](white)$hostname]($style) '
-style = 'purple bold'
-
-[username]
-ssh_only = true
-style_user = 'cyan'
-format = '[$user]($style)'
-disabled = false
+format = '[$hostname]($style) '
+style = 'cyan bold'
 
 [python]
 format = '[($virtualenv)](bold yellow) '
