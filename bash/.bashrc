@@ -10,11 +10,11 @@ HISTFILE="$XDG_CACHE_HOME"/bash/history
 HISTSIZE=10000
 SAVEHIST=10000
 
-shopt -s autocd 
+shopt -s autocd
 shopt -s extglob
 shopt -s dirspell
 
-function cd () {
+function cd() {
 	builtin cd "$@" && ls
 }
 
@@ -26,16 +26,48 @@ command -v eza &>/dev/null && alias ls='eza -GAstype -F --icons=always'
 command -v eza &>/dev/null && alias ll='eza -hAlstype -F --icons=always'
 command -v eza &>/dev/null && alias lt='eza --tree -Astype -F --icons=never'
 
-IS_STARSHIP_AVAILABLE=$(command -v starship &> /dev/null; echo $?)
-if [[ $IS_STARSHIP_AVAILABLE == 0 ]]; then
-	eval "$(starship init bash)"
-else
-	PROMPT_COMMAND='PS1_CMD1=$(git branch --show-current 2>/dev/null)'; PS1='\w \[\e[2m\]${PS1_CMD1}\n\[\e[0;38;5;51m\]\u\[\e[0m\]@\[\e[38;5;133;1m\]\h\[\e[0m\] \[\e[38;5;40m\]󰘧\[\e[0m\] '
-fi
+prompt_command_builder() {
+	local status="$?"
+	IS_STARSHIP_AVAILABLE=$(command -v starship &>/dev/null; echo $?)
+	if [[ ! $IS_STARSHIP_AVAILABLE == 0 ]]; then
+		eval "$(starship init bash)"
+	else
+		local PS1_CMD1=$(git branch --show-current 2>/dev/null)
 
-# NO NERD FONTS
-# command -v starship &>/dev/null && PROMPT_COMMAND='PS1_CMD1=$(git branch --show-current 2>/dev/null)'; PS1='\w \[\e[2m\]${PS1_CMD1}\n\[\e[0;38;5;51m\]\u\[\e[0m\]@\[\e[38;5;133;1m\]\h\[\e[0m\] \[\e[38;5;40m\]\\$\[\e[0m\] '
+		local MY_PROMPT_RESET='\[\e[0m\]'
+		local MY_PROMPT_HOSTNAME='\[\e[38;5;133;1m\]\h'
+		local MY_PROMPT_CWD='\w'
+		local MY_PROMPT_GIT_BRANCH='\[\e[2m\]${PS1_CMD1}'
+		local MY_PROMPT_NEWLINE='\n'
 
+		if [[ $status == 0 || $status == 130 ]]; then
+			MY_PROMPT_CHARACTER_NERDFONT='\[\e[38;5;40m\]󰘧'
+			MY_PROMPT_CHARACTER_REGULARFONT='\[\e[38;5;40m\]$'
+		else
+			MY_PROMPT_CHARACTER_NERDFONT='\[\e[38;5;160m\]󰘧'
+			MY_PROMPT_CHARACTER_REGULARFONT='\[\e[38;5;160m\]$'
+		fi
+
+		PS1="$MY_PROMPT_NEWLINE\
+$MY_PROMPT_CWD \
+$MY_PROMPT_GIT_BRANCH \
+$MY_PROMPT_NEWLINE\
+$MY_PROMPT_RESET\
+$MY_PROMPT_HOSTNAME\
+$MY_PROMPT_RESET \
+$MY_PROMPT_CHARACTER_NERDFONT\
+$MY_PROMPT_RESET "
+	fi
+}
+
+PROMPT_COMMAND=prompt_command_builder
 alias tss='tmux-sessionizer'
+
+# Git aliases
+alias gl='git log --all --graph --decorate --pretty=one'
+alias gs='git status'
+alias gd='git diff'
+alias gc='git add -A && git commit'
+alias gp='git pull && git push'
 
 bind '"\er":"source $HOME/.bashrc\C-m"'
