@@ -8,6 +8,7 @@ $directory\
 $git_branch\
 $git_status\
 $line_break\
+$username\
 $hostname\
 $python\
 $character"""
@@ -15,10 +16,6 @@ $character"""
 [character]
 success_symbol = '[󰘧](bold green)'
 error_symbol = '[󰘧](bold red)'
-vimcmd_symbol = '[󰘧](bold green)'
-vimcmd_replace_one_symbol = '[󰘧](bold purple)'
-vimcmd_replace_symbol = '[󰘧](bold purple)'
-vimcmd_visual_symbol = '[󰘧](bold yellow)'
 
 [directory]
 truncate_to_repo = true
@@ -26,19 +23,31 @@ style = 'bold bright-grey'
 
 [hostname]
 ssh_only = true
-format = '[$hostname]($style) '
-style = 'bold cyan'
+format = '[[@](white)$hostname]($style) '
+style = 'purple bold'
+
+[username]
+ssh_only = true
+style_user = 'cyan'
+format = '[$user]($style)'
+disabled = false
 
 [python]
 format = '[($virtualenv)](bold yellow) '
-symbol = '🐍 '
+symbol = ''
 
 [git_branch]
-format = '[git:$branch(:$remote_branch)]($style)'
-style = 'bold #5C6370'
+format = '[$branch(:$remote_branch)]($style)'
+ignore_branches = []
+ignore_remotes = []
+style = 'bold bright-black'
 
 [git_status]
 format = '([$all_status$ahead_behind]($style))'
+modified = '*'
+untracked = '+'
+staged = ''
+style = 'purple'
 
 [cmd_duration]
 format = ' [$duration]($style)'
